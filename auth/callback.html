@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Sign-in code</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 34rem; padding: 0 1rem; line-height: 1.5; }
+  code { display: block; word-break: break-all; background: #f2f2f2; padding: 1rem; border-radius: 8px; font-size: 0.95rem; }
+  button { margin-top: 1rem; padding: 0.6rem 1.2rem; font-size: 1rem; cursor: pointer; }
+  .warn { color: #555; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<h1 id="heading">Sign-in code</h1>
+<p id="message">Reading the code from the address bar...</p>
+<code id="code" hidden></code>
+<button id="copy" hidden>Copy code</button>
+<p class="warn">This page runs only in your browser. It sends nothing anywhere.
+The code is short-lived and single-use. Paste it only where Astro asks you to,
+then close this tab.</p>
+<script>
+  var params = new URLSearchParams(window.location.search);
+  var code = params.get('code');
+  var error = params.get('error');
+  var heading = document.getElementById('heading');
+  var message = document.getElementById('message');
+  var codeEl = document.getElementById('code');
+  var copyBtn = document.getElementById('copy');
+  if (code) {
+    message.textContent = 'Copy this code and give it to Astro:';
+    codeEl.textContent = code;
+    codeEl.hidden = false;
+    copyBtn.hidden = false;
+    copyBtn.addEventListener('click', function () {
+      navigator.clipboard.writeText(code).then(function () {
+        copyBtn.textContent = 'Copied';
+      }, function () {
+        copyBtn.textContent = 'Copy failed, select the code manually';
+      });
+    });
+  } else if (error) {
+    heading.textContent = 'Sign-in did not complete';
+    message.textContent = 'Tesla returned an error: ' + error +
+      (params.get('error_description') ? ' (' + params.get('error_description') + ')' : '') +
+      '. Tell Astro exactly what this says.';
+  } else {
+    heading.textContent = 'No code here yet';
+    message.textContent = 'This page shows the sign-in code after Tesla redirects ' +
+      'you here. If you landed here directly, there is nothing to copy yet.';
+  }
+</script>
+</body>
+</html>
